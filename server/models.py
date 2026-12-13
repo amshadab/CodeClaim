@@ -1,4 +1,3 @@
-
 import uuid
 from datetime import datetime
 
@@ -8,7 +7,8 @@ from sqlalchemy import (
     ForeignKey,
     func,
     Column,
-    Table
+    Table,
+    CheckConstraint,
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -23,12 +23,20 @@ auth_users = Table(
     "users",
     Base.metadata,
     Column("id", UUID(as_uuid=True), primary_key=True),
-    schema="auth"
+    schema="auth",
 )
+
 
 
 class Profile(Base):
     __tablename__ = "profiles"
+
+    __table_args__ = (
+        CheckConstraint(
+            "username = LOWER(username)",
+            name="profiles_username_lowercase_check"
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -37,10 +45,10 @@ class Profile(Base):
     )
 
     username: Mapped[str] = mapped_column(
-    String(50),
-    unique=True,
-    nullable=False
-)
+        String(50),
+        unique=True,
+        nullable=False
+    )
 
     first_name: Mapped[str | None] = mapped_column(
         String(50),
