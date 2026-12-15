@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     SUPABASE_JWT_SECRET: str
     SUPABASE_URL:str
+    GEMINI_API_KEY: str
     
     model_config=SettingsConfigDict(
         env_file="server/.env",
