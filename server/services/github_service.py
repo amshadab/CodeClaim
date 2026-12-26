@@ -69,7 +69,16 @@ async def fetch_repo_files(owner:str, repo:str)->list[str]:
             for item in tree
             if item.get("type") == "blob" and is_useful_file(item["path"])
         ]
-    
+
+async def fetch_selected_files(owner:str,repo:str,file_paths: list[str],max_chars_per_file: int = 6000,)->dict[str,str]:
+    contents:dict[str,str] = {}
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        for path in file_paths[:10]:
+            res=await client.get(f"https://api.github.com/repos/{owner}/{repo}/contents/{path}",
+                headers={"Accept": "application/vnd.github.raw+json"},)
+            if res.status_code==200:
+                contents[path]=res.text[:max_chars_per_file]
+    return contents
         
 
 

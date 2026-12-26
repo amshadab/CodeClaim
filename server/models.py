@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import DateTime, ForeignKey, String, Text
+from sqlalchemy import DateTime, ForeignKey, String, Text,JSON
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from server.database import Base
@@ -36,3 +36,20 @@ class Project(Base):
     )
 
     owner: Mapped["Profile"] = relationship(back_populates="projects")
+
+class ProjectAnalysis(Base):
+    __tablename__ = "project_analyses"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    project_id:Mapped[uuid.UUID]=mapped_column(
+        UUID(as_uuid=True),ForeignKey("projects.id",ondelete="CASCADE"),unique=True,nullable=False
+    )
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    tech_stack: Mapped[list[str]] = mapped_column(JSON, default=list)
+    architecture: Mapped[str] = mapped_column(Text, nullable=False)
+    key_files: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )

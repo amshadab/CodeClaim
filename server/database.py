@@ -6,7 +6,11 @@ engine=create_async_engine(
     settings.DATABASE_URL,
     echo=settings.ENVIRONMENT=="development",
     pool_pre_ping=True,
-    connect_args={"statement_cache_size": 0},
+    connect_args={
+        "statement_cache_size": 0,
+        "prepared_statement_cache_size": 0,
+        "prepared_statement_name_func": lambda: "",
+    },
 )
 
 AsyncSessionLocal= async_sessionmaker(
