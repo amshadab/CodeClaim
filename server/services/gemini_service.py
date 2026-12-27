@@ -10,10 +10,12 @@ from server.prompts.analysis_prompts import (
     build_file_selection_prompt,
     build_project_analysis_prompt,
 )
+from server.prompts.learning_prompts import build_learning_modules_prompt
 from server.schemas.analysis_schema import (
     FileSelectionResult,
     ProjectAnalysisAIResult,
 )
+from server.schemas.learning_schema import LearningModulesAIResult
 
 logger = logging.getLogger(__name__)
 
@@ -91,3 +93,23 @@ async def analyze_project_code(repo_name:str,files_content:dict[str,str],)->Proj
     )
     response_text = await generate_response(MODEL_NAME, prompt, config=config)
     return ProjectAnalysisAIResult.model_validate_json(response_text)
+
+async def generate_learning_modules(repo_name:str,summary:str,tech_stack:list[str],architecture:str,files_content: dict[str, str],)->LearningModulesAIResult:
+    code_bundle = "\n\n".join(
+        f"--- FILE: {path} ---\n{content}"
+        for path, content in files_content.items()
+    )
+    prompt = build_learning_modules_prompt(
+        repo_name=repo_name,
+        summary=summary,
+        tech_stack=tech_stack,
+        architecture=architecture,
+        code_bundle=code_bundle,
+    )
+    config = types.GenerateContentConfig(
+        temperature=0.3,
+        response_mime_type="application/json",
+        response_schema=LearningModulesAIResult,
+    )
+    response_text = await generate_response(MODEL_NAME, prompt, config=config)
+    return LearningModulesAIResult.model_validate_json(response_text)
